@@ -1,0 +1,9 @@
+# Datenbankdateien
+*.db
+
+# Python-Cache
+__pycache__/
+*.pyc
+
+#allgemein
+Auftrag.txt
