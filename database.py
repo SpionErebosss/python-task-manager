@@ -27,6 +27,7 @@ def load():
     cursor = data.cursor()
     cursor.execute("SELECT * FROM users")
     outp = cursor.fetchall()
+    data.close()
     return outp
 
 def deletion(id):
@@ -37,10 +38,10 @@ def deletion(id):
     data.close()
 
 
-def UpdateWorkProgress(id, progress):
+def UpdateWorkProgress(progress, id):
     data = Createdb()
     cursor = data.cursor()
-    cursor.execute("UPDATE users SET Finished = ? WHERE id = ?", (id, progress))
+    cursor.execute("UPDATE users SET Finished = ? WHERE id = ?", (progress, id))
     data.commit()
     data.close()
 
@@ -50,4 +51,5 @@ def ShowOnlyOpenJobsDEF():
     cursor = data.cursor()
     cursor.execute("SELECT * FROM users WHERE Finished = ?", ("InArbeit",))
     ergebniss = cursor.fetchall()
+    data.close()
     return ergebniss

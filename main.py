@@ -1,10 +1,19 @@
-from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QComboBox, QVBoxLayout, QHBoxLayout, QCheckBox
+from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QComboBox, QVBoxLayout, QHBoxLayout, QCheckBox, QAbstractItemView
 import database
 
+def FillTable(output): 
+    for i in range(len(output)):
+        TableRow = table.rowCount()
+        table.insertRow(TableRow)
+        table.setItem(TableRow, 0, QTableWidgetItem(str(output[i][0])))
+        table.setItem(TableRow, 1, QTableWidgetItem(str(output[i][1])))
+        table.setItem(TableRow, 2, QTableWidgetItem(str(output[i][2])))
+        table.setItem(TableRow, 3, QTableWidgetItem(str(output[i][3])))
+        table.setItem(TableRow, 4, QTableWidgetItem(str(output[i][4])))
 
 def ButtonPress():
     prio = combobox.currentText()
-    if len(aufgabeEingabe.text()) < 1:
+    if len(aufgabeEingabe.text().strip()) < 1 or len(TitleEingabe.text().strip()) < 1 :
         return None
 
     TableRow = table.rowCount()
@@ -36,42 +45,25 @@ def WorkFinishedButton():
     if len(selected) < 1:
         print("Wäle ein item")
         return
-    table.item(items, 3).setText("Fertig")
     id = table.item(items, 4).text()
     database.UpdateWorkProgress(str("Fertig"), id)
+    ShowOnlyOpenJobs()
 
 def ShowOnlyOpenJobs():
     if ShowOnlyOpenJobsCheckbox.isChecked():
-        TableRow = table.rowCount()
-        table.clear()
-        for c in range(TableRow):
-            table.removeRow(0)
 
         output = database.ShowOnlyOpenJobsDEF()
-
-        for i in range(len(output)):
-            TableRow = table.rowCount()
-            table.insertRow(TableRow)
-            table.setItem(TableRow, 0, QTableWidgetItem(str(output[i][0])))
-            table.setItem(TableRow, 1, QTableWidgetItem(str(output[i][1])))
-            table.setItem(TableRow, 2, QTableWidgetItem(str(output[i][2])))
-            table.setItem(TableRow, 3, QTableWidgetItem(str(output[i][3])))
-            table.setItem(TableRow, 4, QTableWidgetItem(str(output[i][4])))
+        
+        
     else:
-        TableRow = table.rowCount()
-        table.clear()
-        for c in range(TableRow):
-            table.removeRow(0)
+        
+        output = database.load()
+    startFillTable(output)
 
-        data = database.load()
-        for i in range(len(data)):
-            TableRow = table.rowCount()
-            table.insertRow(TableRow)
-            table.setItem(TableRow, 0, QTableWidgetItem(str(data[i][0])))
-            table.setItem(TableRow, 1, QTableWidgetItem(str(data[i][1])))
-            table.setItem(TableRow, 2, QTableWidgetItem(str(data[i][2])))
-            table.setItem(TableRow, 3, QTableWidgetItem(data[i][3]))
-            table.setItem(TableRow, 4, QTableWidgetItem(str(data[i][4])))
+def startFillTable(data):
+    table.setRowCount(0)
+    FillTable(data)
+
 
 app = QApplication([])
 window = QWidget()
@@ -89,25 +81,18 @@ hauptLayout = QHBoxLayout()
 FinishButton = QPushButton("Finish", window)
 ShowOnlyOpenJobsCheckbox = QCheckBox("ShowOnlyOpenJobs", window)
 
-
+table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
 layout = QVBoxLayout()
+
+database.createTable()
 
 try:
     data = database.load()
-    for i in range(len(data)):
-        TableRow = table.rowCount()
-        table.insertRow(TableRow)
-        table.setItem(TableRow, 0, QTableWidgetItem(str(data[i][0])))
-        table.setItem(TableRow, 1, QTableWidgetItem(str(data[i][1])))
-        table.setItem(TableRow, 2, QTableWidgetItem(str(data[i][2])))
-        table.setItem(TableRow, 3, QTableWidgetItem(data[i][3]))
-
-        table.setItem(TableRow, 4, QTableWidgetItem(str(data[i][4])))
+    FillTable(data)
         
-except database.sqlite3.OperationalError, IndexError:
+except database.sqlite3.OperationalError:
     pass
 
-database.createTable()
 
 table.setHorizontalHeaderLabels(["Title", "Aufgabe", "Priority", "Status", "ID"])
 
