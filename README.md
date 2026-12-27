@@ -23,6 +23,10 @@ A desktop task management application built with Python, PySide6, and SQLite. Th
 | SQLite | Persistent data storage |
 | Git | Version control |
 
+## Screenshot
+
+![Task Manager](screenshots/task-manager.png)
+
 ## Installation
 
 ### Requirements
